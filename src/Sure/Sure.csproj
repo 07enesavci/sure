@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>Sure</AssemblyName>
+    <RootNamespace>Sure</RootNamespace>
+    <AssemblyTitle>Sure</AssemblyTitle>
+    <Description>Hangi oyunu ne kadar oynadığını sayar</Description>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <Prefer32Bit>false</Prefer32Bit>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System.Web" />
+    <Reference Include="System.Web.Extensions" />
+    <Resource Include="Assets\app.ico" />
+    <InternalsVisibleTo Include="Sure.Tests" />
+  </ItemGroup>
+</Project>

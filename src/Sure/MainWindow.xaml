@@ -1,0 +1,115 @@
+<Window x:Class="Sure.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Süre" Icon="Assets/app.ico" Style="{StaticResource AppWindow}" WindowStartupLocation="CenterScreen"
+        Width="560" Height="720" MinWidth="500" MinHeight="560">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="Shown" />
+        <Style x:Key="GameItem" TargetType="ListBoxItem">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+            <Setter Property="Template">
+                <Setter.Value><ControlTemplate TargetType="ListBoxItem"><ContentPresenter /></ControlTemplate></Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="RowButton" TargetType="Button" BasedOn="{StaticResource ButtonBase}">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Padding" Value="10,8" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Filtered}" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource AccentSoft}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+    <Grid>
+        <DockPanel x:Name="Body" Margin="22,8,22,0">
+            <Grid DockPanel.Dock="Top">
+                <StackPanel>
+                    <TextBlock x:Name="ScopeText" Foreground="{DynamicResource Ink2}" TextTrimming="CharacterEllipsis" Margin="0,0,210,0" />
+                    <TextBlock x:Name="TotalText" FontFamily="{StaticResource Display}" FontSize="36" FontWeight="SemiBold" Margin="0,-2,0,0" />
+                    <TextBlock x:Name="DeltaText" Style="{StaticResource Quiet}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,-8,0">
+                    <Button x:Name="BackButton" Style="{StaticResource Ghost}" Click="OnBack" AutomationProperties.Name="Önceki hafta" ToolTip="Önceki hafta"><TextBlock Text="&#xE76B;" FontFamily="{StaticResource Symbols}" FontSize="12" /></Button>
+                    <TextBlock x:Name="WeekText" VerticalAlignment="Center" MinWidth="104" TextAlignment="Center" />
+                    <Button x:Name="NextButton" Style="{StaticResource Ghost}" Click="OnNext" AutomationProperties.Name="Sonraki hafta" ToolTip="Sonraki hafta"><TextBlock Text="&#xE76C;" FontFamily="{StaticResource Symbols}" FontSize="12" /></Button>
+                </StackPanel>
+            </Grid>
+
+            <ContentControl x:Name="ChartHost" DockPanel.Dock="Top" Margin="0,8,0,0" Focusable="False" />
+
+            <Border DockPanel.Dock="Bottom" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Line}" Padding="0,14,0,18">
+                <Grid>
+                    <CheckBox x:Name="StartSwitch" Style="{StaticResource Switch}" HorizontalAlignment="Left" VerticalAlignment="Center" Content="Windows açılınca başla" Checked="OnStart" Unchecked="OnStart" />
+                    <Button x:Name="AddButton" HorizontalAlignment="Right" Content="Oyun ekle" Click="OnAdd" />
+                </Grid>
+            </Border>
+
+            <Grid DockPanel.Dock="Top" Margin="11,20,43,4" x:Name="ListHead">
+                <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="100" /><ColumnDefinition Width="100" /></Grid.ColumnDefinitions>
+                <TextBlock Text="Oyunlar" Style="{StaticResource Quiet}" />
+                <TextBlock x:Name="WeekHead" Grid.Column="1" Text="Bu hafta" Style="{StaticResource Quiet}" HorizontalAlignment="Right" />
+                <TextBlock Grid.Column="2" Text="Toplam" Style="{StaticResource Quiet}" HorizontalAlignment="Right" />
+            </Grid>
+
+            <Grid>
+                <ListBox x:Name="List" Background="Transparent" BorderThickness="0" Padding="0" Margin="0,0,-12,0" ItemContainerStyle="{StaticResource GameItem}"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.ScrollUnit="Pixel" AutomationProperties.Name="Oyunlar" KeyboardNavigation.TabNavigation="Continue">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,0,12,0">
+                                <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <Button Style="{StaticResource RowButton}" Click="OnFilter" AutomationProperties.Name="{Binding Spoken}" ToolTip="Grafikte yalnız bu oyunu göster">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition /><ColumnDefinition Width="100" /><ColumnDefinition Width="100" /></Grid.ColumnDefinitions>
+                                        <Grid Width="32" Height="32">
+                                            <Border CornerRadius="7" Background="{DynamicResource AccentSoft}" Visibility="{Binding NoIcon, Converter={StaticResource Shown}}">
+                                                <TextBlock Text="{Binding Initial}" FontWeight="SemiBold" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </Border>
+                                            <Image Source="{Binding Icon}" RenderOptions.BitmapScalingMode="HighQuality" />
+                                        </Grid>
+                                        <StackPanel Grid.Column="1" Margin="12,0,8,0" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                            <StackPanel Orientation="Horizontal">
+                                                <Ellipse Width="7" Height="7" Fill="{DynamicResource Accent}" Margin="0,1,6,0" VerticalAlignment="Center" Visibility="{Binding Playing, Converter={StaticResource Shown}}" />
+                                                <TextBlock Text="{Binding Last}" Style="{StaticResource Quiet}" TextWrapping="NoWrap" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="2" Text="{Binding WeekText}" HorizontalAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold" />
+                                        <TextBlock Grid.Column="3" Text="{Binding TotalText}" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource Ink2}" />
+                                    </Grid>
+                                </Button>
+                                <Button Grid.Column="1" Style="{StaticResource Ghost}" Click="OnMore" VerticalAlignment="Center" AutomationProperties.Name="Diğer seçenekler" ToolTip="Adını değiştir, listeden kaldır">
+                                    <TextBlock Text="&#xE712;" FontFamily="{StaticResource Symbols}" FontSize="14" Foreground="{DynamicResource Ink2}" />
+                                </Button>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <StackPanel x:Name="Empty" VerticalAlignment="Center" MaxWidth="400" Margin="0,0,0,16">
+                    <TextBlock Text="Bir oyun aç, gerisini Süre saysın" FontFamily="{StaticResource Display}" FontSize="19" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap" />
+                    <TextBlock Style="{StaticResource Quiet}" FontSize="14" LineHeight="21" TextAlignment="Center" Margin="0,8,0,0"
+                               Text="Steam, Epic, Riot, Xbox, GOG, EA ve Ubisoft oyunlarını kendisi tanır. Başka bir oyunu Oyun ekle ile seç. Süre yalnızca oyun öndeyken işler." />
+                </StackPanel>
+            </Grid>
+        </DockPanel>
+
+        <Grid x:Name="Dialog" Visibility="Collapsed" Background="#99000000" KeyboardNavigation.TabNavigation="Cycle">
+            <Border Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="12" Padding="24,20" Width="400" VerticalAlignment="Center">
+                <StackPanel>
+                    <TextBlock x:Name="DialogTitle" FontFamily="{StaticResource Display}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock x:Name="DialogText" Margin="0,9,0,0" TextWrapping="Wrap" LineHeight="21" Foreground="{DynamicResource Ink2}" />
+                    <TextBox x:Name="NameBox" Margin="0,12,0,0" MaxLength="80" AutomationProperties.Name="Oyunun adı" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+                        <Button x:Name="DialogNo" Content="Vazgeç" MinWidth="90" Click="OnDialogNo" />
+                        <Button x:Name="DialogYes" Style="{StaticResource Primary}" MinWidth="90" Margin="10,0,0,0" Click="OnDialogYes" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
