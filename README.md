@@ -1,5 +1,9 @@
 # Süre
 
+[![CI](https://github.com/07enesavci/sure/actions/workflows/ci.yml/badge.svg)](https://github.com/07enesavci/sure/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/github/license/07enesavci/sure)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/07enesavci/sure?sort=semver)](https://github.com/07enesavci/sure/releases)
+
 Hangi oyunu ne kadar oynadığını sayar, haftayı grafikte gösterir. Steam dışındaki oyunlar da dahil.
 
 <img src="docs/sure.png" width="560" alt="Süre: haftalık toplam, günlük çubuk grafik ve oyun listesi">

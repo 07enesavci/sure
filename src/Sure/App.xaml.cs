@@ -46,7 +46,7 @@ namespace Sure
                 _tray = new Tray("Süre", new Icon(stream, System.Windows.Forms.SystemInformation.SmallIconSize), ShowWindow);
             _tray.Add("Pencereyi aç", ShowWindow);
             _tray.AddLine();
-            _tray.Add("Çık", Shutdown);
+            _tray.Add("Çık", AppHost.Quit);
 
             SystemEvents.PowerModeChanged += OnPower;
             _timer.Tick += (_, __) => Tick();

@@ -104,6 +104,27 @@ namespace Common.Tests
             Assert.Equal(1, Store().Load().Number);
         }
 
+        [Fact]
+        public async System.Threading.Tasks.Task Acilista_kisa_sure_kilitli_dosya_beklenir()
+        {
+            Store().Save(new Sample { Number = 1 });
+            Store().Save(new Sample { Number = 2 });
+            var file = File.Open(File1, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+            var release = System.Threading.Tasks.Task.Run(() => { System.Threading.Thread.Sleep(250); file.Dispose(); });
+            Assert.Equal(2, Store().Load().Number);
+            await release;
+        }
+
+        [Fact]
+        public void Acilista_okunamayan_kayit_sonraki_kayitlarda_kaybolmaz()
+        {
+            Store().Save(new Sample { Number = 42 });
+            var store = Store();
+            using (File.Open(File1, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) store.Load();
+            for (var i = 0; i < 3; i++) Assert.True(store.Save(new Sample { Number = i }));
+            Assert.Contains(Directory.GetFiles(_folder), f => File.ReadAllText(f).Contains("42"));
+        }
+
         public void Dispose() { if (Directory.Exists(_folder)) Directory.Delete(_folder, true); }
     }
 }

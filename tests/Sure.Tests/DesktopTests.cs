@@ -70,6 +70,20 @@ namespace Sure.Tests
             Wait.Until("oynanıyor", () => Row("Deneme, bu hafta 1 dk'dan az") != null, 6000);
         }
 
+        [UnlockedFact]
+        public void Oturum_kapanirken_sayilan_sure_kaydedilir()
+        {
+            var exe = ActiveProgram.PathOf((uint)System.Diagnostics.Process.GetCurrentProcess().Id)!;
+            Open("{\"Key\":\"" + GameId.From(exe).Key.Replace("\\", "\\\\") + "\",\"Name\":\"Deneme\"}");
+            using var windows = new TestWindows();
+            windows.Front(windows.Open(new Rectangle(50, 50, 300, 200), Color.White, "Oyun"));
+            Wait.Until("oynanıyor", () => Row("Deneme, bu hafta 1 dk'dan az") != null, 6000);
+            _app!.EndSession();
+            var saved = _app.ReadData("sureler.json");
+            Assert.Contains("\"" + PlayLog.DayKey(DateTime.Today) + "\":", saved);
+            Assert.Contains("\"TrayHintShown\":false", saved);
+        }
+
         [Fact]
         public void Acilista_baslama_kaydi_yazilir_ve_silinir()
         {

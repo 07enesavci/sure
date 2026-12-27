@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows;
 
@@ -12,6 +13,7 @@ namespace Common
         private readonly Mutex _mutex;
         private readonly EventWaitHandle _showSignal;
         private RegisteredWaitHandle? _wait;
+        private bool _crashed;
 
         public string Name { get; }
         public string DataFolder { get; }
@@ -45,7 +47,20 @@ namespace Common
         }
 
         /// <summary>Program zaten açıksa onun penceresini öne getirtir.</summary>
-        public void SignalFirst() => _showSignal.Set();
+        public void SignalFirst()
+        {
+            AllowSetForegroundWindow(-1); // öne gelme izni yeni açılan bu süreçte; ilk kopyaya devret
+            _showSignal.Set();
+        }
+
+        /// <summary>Program kapanıyor: pencereler gizlenmek yerine gerçekten kapanmalı.</summary>
+        public static bool Quitting { get; private set; }
+
+        public static void Quit()
+        {
+            Quitting = true;
+            Application.Current?.Shutdown();
+        }
 
         public void OnShowRequested(Action show)
         {
@@ -55,10 +70,13 @@ namespace Common
 
         public void CatchCrashes(Application app)
         {
+            app.SessionEnding += (_, __) => Quitting = true;
             app.DispatcherUnhandledException += (_, e) =>
             {
                 Log(e.Exception);
                 e.Handled = true;
+                if (_crashed) return; // her saniye çalışan zamanlayıcı üst üste kutu açmasın
+                _crashed = Quitting = true;
                 MessageBox.Show("Beklenmeyen bir hata oldu ve program kapanacak.\n\nAyrıntı: " + LogPath,
                     app.MainWindow?.Title ?? Name, MessageBoxButton.OK, MessageBoxImage.Error);
                 app.Shutdown(1);
@@ -90,6 +108,8 @@ namespace Common
             foreach (var c in text) hash = unchecked((hash ^ c) * 16777619);
             return hash.ToString("x8");
         }
+
+        [DllImport("user32.dll")] private static extern bool AllowSetForegroundWindow(int pid);
 
         public void Dispose()
         {

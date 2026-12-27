@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+      - name: Derle
+        run: dotnet build Sure.sln -c Release
+      - name: Birim testleri
+        run: dotnet test Sure.sln -c Release --no-build --filter "Category!=Desktop"
+      - name: Ekranı hazırla
+        if: ${{ !cancelled() }}
+        shell: powershell
+        run: |
+          Set-DisplayResolution -Width 1920 -Height 1080 -Force
+          (New-Object -ComObject Shell.Application).MinimizeAll() # açık konsol, ölçülen piksellerin önüne geçmesin
+      - name: Masaüstü testleri
+        if: ${{ !cancelled() }}
+        run: dotnet test Sure.sln -c Release --no-build --filter "Category=Desktop"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Sure
+          path: src/Sure/bin/Release/net48/Sure.exe

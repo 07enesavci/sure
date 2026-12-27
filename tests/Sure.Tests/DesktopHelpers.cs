@@ -37,7 +37,7 @@ namespace Common.Tests
             return AutomationElement.RootElement.FindFirst(TreeScope.Children, new AndCondition(
                 new PropertyCondition(AutomationElement.ProcessIdProperty, Process.Id),
                 new PropertyCondition(AutomationElement.NameProperty, title)));
-        });
+        }, 30000); // soğuk makinede ilk WPF açılışı 8 saniyeyi aşabiliyor
 
         /// <summary>Veri dosyasının içeriği; yoksa veya o an yazılıyorsa boş.</summary>
         public string ReadData(string name)
@@ -45,6 +45,21 @@ namespace Common.Tests
             try { return File.ReadAllText(Path.Combine(Data, name)); }
             catch (IOException) { return ""; }
         }
+
+        /// <summary>Windows oturumu kapatırken gönderdiği iletileri yollar ve programın kapanmasını bekler.</summary>
+        public void EndSession()
+        {
+            var windows = new List<IntPtr>();
+            foreach (ProcessThread thread in Process.Threads)
+                EnumThreadWindows(thread.Id, (w, _) => { windows.Add(w); return true; }, IntPtr.Zero);
+            foreach (var w in windows) SendMessageTimeoutW(w, 0x0011, IntPtr.Zero, IntPtr.Zero, 2, 3000, out _);
+            foreach (var w in windows) SendMessageTimeoutW(w, 0x0016, new IntPtr(1), IntPtr.Zero, 2, 3000, out _);
+            if (!Process.WaitForExit(8000)) throw new TimeoutException("oturum kapanınca program kapanmadı");
+        }
+
+        private delegate bool EnumProc(IntPtr window, IntPtr data);
+        [DllImport("user32.dll")] private static extern bool EnumThreadWindows(int thread, EnumProc proc, IntPtr data);
+        [DllImport("user32.dll")] private static extern IntPtr SendMessageTimeoutW(IntPtr window, uint msg, IntPtr w, IntPtr l, uint flags, uint ms, out IntPtr result);
 
         public void ThrowIfCrashed()
         {
@@ -143,7 +158,13 @@ namespace Common.Tests
                 Do(() => { form.BringToFront(); NotifyWinEvent(0x0003, handle, 0, 0); });
                 return;
             }
-            Wait.Until("öne gelme: " + form.Text, () =>
+            Front(handle, form.Text);
+        }
+
+        /// <summary>Başka programın penceresi de olabilir.</summary>
+        public void Front(IntPtr handle, string name)
+        {
+            Wait.Until("öne gelme: " + name, () =>
             {
                 if (GetForegroundWindow() == handle) return true;
                 Do(() =>
